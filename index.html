@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071713">
+  <meta name="description" content="Simulasi Sistem & 3D Digital Twin Pabrik Kelapa Sawit (TBS ke CPO) Berbasis Kinerja Mesin Industri.">
+  <title>PKS Digital Twin | Simulasi Sistem Mesin Pengolahan Sawit ke CPO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#twin">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>
+          <b>PALM<span class="brand-light">TWIN</span></b>
+          <small>PKS MACHINE SIMULATION</small>
+        </span>
+      </a>
+
+      <div class="side-label">SIMULASI SISTEM</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="twin"><i>◫</i> 3D Pabrik &amp; What-If</button>
+        <button class="nav-item" data-view="machines"><i>⚙</i> Analisis 8 Unit Mesin</button>
+        <button class="nav-item" data-view="analytics"><i>▦</i> Grafik &amp; Log Skenario</button>
+        <button class="nav-item" data-view="model"><i>∑</i> Formula &amp; Model Sistem</button>
+      </nav>
+
+      <div class="side-label">STATUS LINI PRODUKSI</div>
+      <div class="sidebar-metrics">
+        <div class="mini-stat">
+          <span>Bottleneck Aktif</span>
+          <strong id="sideBottleneck">M-06 Screw Press</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Utilisasi Puncak (ρ)</span>
+          <strong id="sideMaxUtil" class="text-green">91.4%</strong>
+        </div>
+        <div class="mini-stat">
+          <span>OEE Lini Mesin</span>
+          <strong id="sideOee">84.2%</strong>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <span class="pulse" id="enginePulse"></span>
+          <div>
+            <b id="engineStateLabel">Simulation Running</b>
+            <small id="simClockDisplay">Jam Operasi: 00:00 / 14:00</small>
+          </div>
+        </div>
+        <div class="version">PEMODELAN SISTEM <span>PKS-CPO v2.0</span></div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+        <div class="breadcrumb">SISTEM INDUSTRI PKS <span>/</span> <b id="crumb">3D DIGITAL TWIN &amp; SIMULASI MESIN</b></div>
+        <div class="top-actions">
+          <button class="btn btn-secondary btn-sm" id="btnToggleSim">⏸ Jeda</button>
+          <button class="btn btn-secondary btn-sm" id="btnResetSim">↺ Reset</button>
+          <select id="simSpeed" class="speed-select" aria-label="Kecepatan simulasi">
+            <option value="1">Speed 1x</option>
+            <option value="3" selected>Speed 3x</option>
+            <option value="8">Speed 8x</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: 3D DIGITAL TWIN & WHAT-IF MACHINE SIMULATION      -->
+      <!-- ========================================================= -->
+      <section class="view active" id="view-twin">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">DISCRETE-CONTINUOUS MACHINE SYSTEM SIMULATION</div>
+            <h1>Simulasi Mesin Pengolahan <em>Sawit → CPO</em></h1>
+            <p>Uji skenario "Kalau Begini Maka Begini" pada 8 mesin utama Pabrik Kelapa Sawit (TBS ke Crude Palm Oil) secara visual dan kuantitatif.</p>
+          </div>
+          <div class="scenario-badge" id="activeScenarioBadge">SKENARIO: BASELINE NORMAL</div>
+        </div>
+
+        <!-- BAR SKENARIO CEPAT ("KALAU BEGINI MAKA BEGINI") -->
+        <div class="preset-bar panel">
+          <div class="preset-header">
+            <span class="eyebrow">SKENARIO CEPAT ("KALAU BEGINI MAKA BEGINI")</span>
+            <span class="muted tiny">Klik skenario untuk melihat dampak langsung ke mesin, antrean, dan output CPO</span>
+          </div>
+          <div class="preset-buttons">
+            <button class="preset-btn active" data-preset="baseline">
+              <b>1. Baseline Normal</b>
+              <small>Input 32 T/j · 14 Jam/hari</small>
+            </button>
+            <button class="preset-btn" data-preset="high_prod">
+              <b>2. Produksi Ditingkatkan (+65%)</b>
+              <small>Input 53 T/j → Cek Bottleneck</small>
+            </button>
+            <button class="preset-btn" data-preset="long_hours">
+              <b>3. Jam Kerja Dinaikkan (22 Jam)</b>
+              <small>Lembur Ekstrem → Keausan Mesin</small>
+            </button>
+            <button class="preset-btn" data-preset="overload_all">
+              <b>4. Produksi Tinggi + 20 Jam</b>
+              <small>Beban Ganda Tanpa PM Ketat</small>
+            </button>
+            <button class="preset-btn" data-preset="optimized">
+              <b>5. Optimasi Seimbang + PM Ketat</b>
+              <small>Input 35 T/j · 16 Jam · OEE Maks</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- GRID UTAMA: VIEWPORT 3D + PANEL KONTROL MESIN -->
+        <div class="twin-grid">
+          <!-- KOLOM KIRI: ANIMASI 3D PABRIK PKS -->
+          <div class="panel viewport-panel">
+            <div class="viewport-top">
+              <div>
+                <span class="eyebrow">3D PLANT FLOOR (GLB-STYLE INTERACTIVE MODEL)</span>
+                <h3>Alur Fisik Mesin PKS: Loading Ramp → Sterilizer → Thresher → Press → Purifier → Tangki CPO</h3>
+              </div>
+              <div class="camera-pills">
+                <button class="cam-btn active" data-cam="overview">Semua Pabrik</button>
+                <button class="cam-btn" data-cam="sterilizer">Rebusan &amp; Thresher</button>
+                <button class="cam-btn" data-cam="press">Digester &amp; Press</button>
+                <button class="cam-btn" data-cam="cpo">Klarifikasi &amp; CPO</button>
+              </div>
+            </div>
+
+            <div class="canvas3d-wrap" id="canvas3dWrap">
+              <canvas id="factory3dCanvas"></canvas>
+              <!-- HUD OVERLAY DI ATAS 3D -->
+              <div class="hud-legend">
+                <span><i class="dot green"></i> Optimal (&lt;85%)</span>
+                <span><i class="dot amber"></i> Beban Tinggi (85–99%)</span>
+                <span><i class="dot red"></i> Bottleneck / Rusak (≥100%)</span>
+              </div>
+              <div class="hud-inspector" id="machineInspector">
+                <div class="insp-head">
+                  <span id="inspCode">M-06</span>
+                  <span class="insp-status" id="inspStatus">OPTIMAL</span>
+                </div>
+                <b id="inspName">Twin Screw Press</b>
+                <p id="inspDesc">Klik salah satu mesin pada model 3D untuk memeriksa beban, suhu, kapasitas, dan antrean lokalnya.</p>
+                <div class="insp-metrics">
+                  <div><small>Utilisasi (ρ)</small><b id="inspUtil">91.4%</b></div>
+                  <div><small>Kapasitas (μ)</small><b id="inspCap">35.0 T/j</b></div>
+                  <div><small>Suhu</small><b id="inspTemp">88 °C</b></div>
+                  <div><small>Antrean</small><b id="inspQueue">0.4 Ton</b></div>
+                </div>
+              </div>
+              <div class="hud-hint">Geser layar/mouse untuk memutar 3D · Scroll/Cubit untuk Zoom · Klik mesin untuk inspeksi</div>
+            </div>
+
+            <!-- MINI FLOW STATUS 8 MESIN DI BAWAH 3D -->
+            <div class="machine-strip" id="machineStrip"></div>
+          </div>
+
+          <!-- KOLOM KANAN: KONTROL PARAMETER MESIN & ANALISIS KAUSALITAS -->
+          <div class="control-column">
+            <div class="panel control-panel">
+              <div class="panel-head">
+                <div>
+                  <div class="eyebrow">VARIABEL KEPUTUSAN SISTEM</div>
+                  <h3>Parameter Operasi &amp; Mesin</h3>
+                </div>
+                <button class="text-btn" id="btnSaveScenario">+ Catat Skenario</button>
+              </div>
+
+              <!-- SLIDER 1: LAJU INPUT TBS -->
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>1. Laju Input TBS Masuk (λ)</span>
+                  <b id="valArrival">32 Ton/jam</b>
+                </div>
+                <input type="range" id="ctrlArrival" min="15" max="65" step="1" value="32">
+                <div class="slider-scale"><span>15 T/j (Sepi)</span><span>35 T/j (Kapasitas Press)</span><span>65 T/j (Panen Raya)</span></div>
+              </div>
+
+              <!-- SLIDER 2: JAM KERJA PER HARI -->
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>2. Jam Kerja Pabrik per Hari (H)</span>
+                  <b id="valHours">14 Jam/hari</b>
+                </div>
+                <input type="range" id="ctrlHours" min="8" max="24" step="1" value="14">
+                <div class="slider-scale"><span>8 Jam (1 Shift)</span><span>16 Jam (2 Shift)</span><span>24 Jam (Non-stop)</span></div>
+              </div>
+
+              <!-- SLIDER 3: KECEPATAN & TEKANAN SCREW PRESS -->
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>3. Kecepatan RPM / Tekanan Press</span>
+                  <b id="valPressRpm">100%</b>
+                </div>
+                <input type="range" id="ctrlPressRpm" min="75" max="130" step="5" value="100">
+                <div class="slider-scale"><span>75% (Lambat)</span><span>100% (Desain)</span><span>130% (Paksa)</span></div>
+              </div>
+
+              <!-- SELECT 4 & 5: MAINTENANCE & KUALITAS TBS -->
+              <div class="select-grid">
+                <label>
+                  <span>4. Preventive Maintenance (PM)</span>
+                  <select id="ctrlMaintenance">
+                    <option value="strict">Ketat (Terjadwal Rutin)</option>
+                    <option value="normal" selected>Normal (Standar Pabrik)</option>
+                    <option value="poor">Minim / Reaktif (Sering Rusak)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>5. Fraksi Kematangan TBS</span>
+                  <select id="ctrlRipeness">
+                    <option value="optimal" selected>Matang Optimal (OER Tinggi)</option>
+                    <option value="unripe">Banyak Buah Mentah (Keras)</option>
+                    <option value="overripe">Lewat Matang / Restan (FFA Naik)</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- SIMULASI GANGGUAN MESIN SPESIFIK -->
+              <div class="fault-box">
+                <span class="eyebrow">SIMULASI GANGGUAN MESIN (INJECT BREAKDOWN)</span>
+                <div class="fault-buttons">
+                  <button class="fault-btn" data-fault="M-02">Sterilizer Drop</button>
+                  <button class="fault-btn" data-fault="M-04">Thresher Macet</button>
+                  <button class="fault-btn" data-fault="M-06">Screw Press Rusak</button>
+                  <button class="fault-btn" data-fault="M-08">Purifier Gangguan</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KOTAK ANALISIS SEBAB-AKIBAT ("KALAU BEGINI MAKA BEGINI") -->
+            <div class="panel causal-panel">
+              <div class="panel-head">
+                <div>
+                  <div class="eyebrow">DIAGNOSIS SISTEM REAL-TIME</div>
+                  <h3>Kalau Begini → Maka Begini</h3>
+                </div>
+                <span class="status-pill" id="systemHealthBadge"><i></i> Stabil</span>
+              </div>
+              <ul class="causal-list" id="causalList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI UTAMA HASIL SIMULASI -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-top"><span>OUTPUT CPO HARIAN</span><span class="kpi-icon">🛢</span></div>
+            <strong id="kpiCpo">96.3 <small>Ton/hari</small></strong>
+            <small id="kpiOer">Rendemen OER: <b>21.5%</b> · FFA: <b>2.6%</b></small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>BOTTLENECK &amp; UTILISASI (ρ)</span><span class="kpi-icon">⚙</span></div>
+            <strong id="kpiBottleneck">91.4<small>%</small></strong>
+            <small id="kpiBottleneckName">Mesin Kritis: <b>M-06 Twin Screw Press</b></small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>ANTREAN WIP &amp; OIL LOSSES</span><span class="kpi-icon">⏳</span></div>
+            <strong id="kpiWip">1.8 <small>Ton TBS</small></strong>
+            <small id="kpiLosses">Oil Losses Ampas/Sludge: <b>1.45%</b></small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>OEE LINI &amp; ENERGI MESIN</span><span class="kpi-icon">ϟ</span></div>
+            <strong id="kpiOee">84.2<small>%</small></strong>
+            <small id="kpiEnergy">Daya Aktif: <b>202 kW</b> · Suhu Maks: <b>88°C</b></small>
+          </article>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: ANALISIS DETAIL 8 UNIT MESIN PKS                  -->
+      <!-- ========================================================= -->
+      <section class="view" id="view-machines">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">WORKSTATION &amp; MACHINE PERFORMANCE</div>
+            <h1>Performa &amp; Kapasitas <em>8 Mesin PKS</em></h1>
+            <p>Evaluasi beban kerja, utilisasi (ρ = λ/μ), laju kerusakan (MTBF/MTTR), dan titik bottleneck dari hulu ke hilir.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">BOTTLENECK DETECTION</div><h3>Utilisasi Mesin (ρ%) vs Batas Kritis 100%</h3></div>
+            </div>
+            <div class="chart-wrap"><canvas id="utilChart" height="250"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">NERACA MASSA (MASS BALANCE)</div><h3>Konversi 100% TBS Menjadi Produk &amp; Limbah</h3></div>
+            </div>
+            <div class="chart-wrap"><canvas id="massChart" height="250"></canvas></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="eyebrow">TABEL PARAMETER MESIN</div><h3>Status Real-Time Seluruh Stasiun Pengolahan Sawit</h3></div>
+            <span class="muted tiny">Data diperbarui otomatis mengikuti slider simulasi</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Mesin &amp; Stasiun</th>
+                  <th>Kapasitas (μ)</th>
+                  <th>Beban Masuk (λ)</th>
+                  <th>Utilisasi (ρ)</th>
+                  <th>Antrean WIP</th>
+                  <th>Suhu</th>
+                  <th>Daya</th>
+                  <th>Availability</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="machineTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: GRAFIK DINAMIKA & LOG PERBANDINGAN SKENARIO       -->
+      <!-- ========================================================= -->
+      <section class="view" id="view-analytics">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">SIMULATION OUTPUT &amp; EXPERIMENT LOG</div>
+            <h1>Dinamika Waktu &amp; <em>Perbandingan Skenario</em></h1>
+            <p>Amati akumulasi produksi CPO, pertumbuhan antrean TBS, dan degradasi keandalan mesin sepanjang jam operasi.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btnRecordLog">+ Simpan Hasil Skenario Ini</button>
+            <button class="btn btn-secondary" id="btnExportCsv">↓ Export CSV Laporan</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">TIME-SERIES RESPONSE</div><h3>Akumulasi CPO (Ton) &amp; Antrean WIP (Ton)</h3></div>
+            </div>
+            <div class="chart-wrap"><canvas id="timeSeriesChart" height="250"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">DAMPAK JAM KERJA &amp; BEBAN</div><h3>Kurva Suhu Mesin (°C) &amp; Availability (%)</h3></div>
+            </div>
+            <div class="chart-wrap"><canvas id="fatigueChart" height="250"></canvas></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="eyebrow">TABEL EKSPERIMEN WHAT-IF</div><h3>Perbandingan Antar Skenario Simulasi</h3></div>
+            <button class="text-btn" id="btnClearLog">Hapus Log</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Run</th>
+                  <th>Nama Skenario</th>
+                  <th>Input TBS</th>
+                  <th>Jam Kerja</th>
+                  <th>Press RPM</th>
+                  <th>Bottleneck</th>
+                  <th>CPO/Hari</th>
+                  <th>OER</th>
+                  <th>OEE</th>
+                  <th>Losses</th>
+                </tr>
+              </thead>
+              <tbody id="scenarioLogBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: FORMULA MATEMATIS & STRUKTUR PEMODELAN SISTEM     -->
+      <!-- ========================================================= -->
+      <section class="view" id="view-model">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">INDUSTRIAL ENGINEERING SYSTEM MODELING</div>
+            <h1>Spesifikasi Matematis <em>Model Sistem PKS</em></h1>
+            <p>Referensi formulasi antrean, keandalan mesin, OEE, dan neraca massa untuk laporan tugas Pemodelan Sistem.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">KOMPONEN SISTEM</div><h3>Definisi Entitas, Variabel, dan Kejadian</h3></div></div>
+            <ul class="model-list">
+              <li><b>Entitas (Entities):</b> Tandan Buah Segar (TBS), Brondolan Sawit, Massa Adukan (Mash), Crude Palm Oil (CPO), dan Limbah (EFB, Fiber, Shell, Sludge).</li>
+              <li><b>Sumber Daya (Resources):</b> 8 Unit Mesin Utama (M-01 s.d. M-08) dengan kapasitas layanan $\mu_i$ (Ton/jam) dan laju kegagalan $\lambda_{f,i}$.</li>
+              <li><b>Variabel Keputusan (Input):</b> Laju kedatangan TBS ($\lambda$), durasi jam kerja harian ($H$), kecepatan/tekanan press ($v_p$), kebijakan Preventive Maintenance (PM), dan kualitas fraksi TBS.</li>
+              <li><b>Variabel Keadaan (State):</b> Panjang antrean WIP ($L_{q,i}$), suhu kerja mesin ($T_i$), tingkat keausan komponen ($W_i$), dan status mesin (Optimal, Overload, Breakdown).</li>
+              <li><b>Kejadian (Events):</b> Kedatangan truk TBS, penyelesaian siklus rebusan Sterilizer, penumpukan WIP di depan bottleneck, kejadian kerusakan mendadak (Breakdown), dan perbaikan (Repair).</li>
+            </ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">PERSAMAAN INTI</div><h3>Formulasi Antrean, Keandalan &amp; OEE</h3></div></div>
+            <div class="formula-box">
+              <div class="formula-item">
+                <span>1. Utilisasi Mesin &amp; Deteksi Bottleneck:</span>
+                <code>ρ_i = λ_eff,i / μ_eff,i   (Bottleneck jika max(ρ_i) ≥ 1.0)</code>
+              </div>
+              <div class="formula-item">
+                <span>2. Akumulasi Antrean WIP (Transient Queue):</span>
+                <code>d(WIP_i)/dt = max(0, λ_in,i − μ_eff,i · Availability_i)</code>
+              </div>
+              <div class="formula-item">
+                <span>3. Degradasi Availability Akibat Jam Kerja (H):</span>
+                <code>A_i(H) = MTBF_i(H) / (MTBF_i(H) + MTTR_i),  MTBF ↓ saat H &gt; 16 jam</code>
+              </div>
+              <div class="formula-item">
+                <span>4. Overall Equipment Effectiveness (OEE):</span>
+                <code>OEE = Availability × Performance × Quality</code>
+              </div>
+              <div class="formula-item">
+                <span>5. Produksi CPO Harian &amp; Rendemen (OER):</span>
+                <code>Output_CPO = Throughput_Aktual × H × OER_eff</code>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>PALMTWIN · SIMULASI SISTEM PENGOLAHAN KELAPA SAWIT (TBS → CPO)</span>
+        <span>TEKNIK INDUSTRI · PEMODELAN SISTEM <b>v2.0</b></span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Three.js CDN (dengan fallback 2D otomatis di scene3d.js jika offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="scene3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
